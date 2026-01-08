@@ -1,0 +1,300 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "Rayfield Hub By Mateus",
+   Icon = 0, -- Icon in Topbar. Can use Lucide Icons (string) or Roblox Image (number). 0 to use no icon (default).
+   LoadingTitle = "Rayfield Hub By Mateus Loading...",
+   LoadingSubtitle = "bruh",
+   ShowText = "Rayfield", -- for mobile users to unhide rayfield, change if you'd like
+   Theme = "Default", -- Check https://docs.sirius.menu/rayfield/configuration/themes
+
+   ToggleUIKeybind = "M", -- The keybind to toggle the UI visibility (string like "K" or Enum.KeyCode)
+
+   DisableRayfieldPrompts = false,
+   DisableBuildWarnings = false, -- Prevents Rayfield from warning when the script has a version mismatch with the interface
+
+   ConfigurationSaving = {
+      Enabled = true,
+      FolderName = nil, -- Create a custom folder for your hub/game
+      FileName = "Big Hub"
+   },
+
+   Discord = {
+      Enabled = false, -- Prompt the user to join your Discord server if their executor supports it
+      Invite = "noinvitelink", -- The Discord invite code, do not include discord.gg/. E.g. discord.gg/ ABCD would be ABCD
+      RememberJoins = true -- Set this to false to make them join the discord every time they load it up
+   },
+
+   KeySystem = true, -- Set this to true to use our key system
+   KeySettings = {
+      Title = "Key System By Mateus",
+      Subtitle = "Key System",
+      Note = "No method of obtaining the key is provided", -- Use this to tell the user how to get a key
+      FileName = "Key", -- It is recommended to use something unique as other scripts using Rayfield may overwrite your key file
+      SaveKey = true, -- The user's key will be saved, but if you change the key, they will be unable to use your script
+      GrabKeyFromSite = false, -- If this is true, set Key below to the RAW site you would like Rayfield to get the key from
+      Key = {"MateusururV1"} -- List of keys that will be accepted by the system, can be RAW file links (pastebin, github etc) or simple strings ("hello","key22")
+   }
+})
+
+local Tab = Window:CreateTab("Interface", 4483362458) -- Title, Image
+
+local Slider = Tab:CreateSlider({
+   Name = "Farm De Madeira",
+   Range = {2, 20},
+   Increment = 1,
+   Suffix = " De Madeira",
+   CurrentValue = 8,
+   Flag = "SliderCilindroMadeira",
+   Callback = function(value)
+       local p = Instance.new("Part")
+       p.Shape = Enum.PartType.Cylinder
+       p.Size = Vector3.new(4, value, 4) -- diâmetro=4, altura=value
+       p.Anchored = false -- gravidade ativada
+       p.Material = Enum.Material.Wood
+       p.Color = Color3.fromRGB(143, 94, 63)
+       p.CFrame = CFrame.new(0, value / 2, 0)
+       p.Parent = workspace
+
+       local textureId = "rbxassetid://6429193" -- textura de madeira Roblox
+
+       local function applyFace(face, studsU, studsV)
+           local t = Instance.new("Texture")
+           t.Texture = textureId
+           t.Face = face
+           t.StudsPerTileU = studsU
+           t.StudsPerTileV = studsV
+           t.Parent = p
+       end
+
+       applyFace(Enum.NormalId.Top, 2, 2)
+       applyFace(Enum.NormalId.Bottom, 2, 2)
+
+       local studsSideU = 2
+       local studsSideV = math.max(1, value / 4)
+       applyFace(Enum.NormalId.Front, studsSideU, studsSideV)
+       applyFace(Enum.NormalId.Back, studsSideU, studsSideV)
+       applyFace(Enum.NormalId.Left, studsSideU, studsSideV)
+       applyFace(Enum.NormalId.Right, studsSideU, studsSideV)
+   end,
+})
+
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local infiniteJumpEnabled = false
+local jumpConnection = nil
+
+local function setupInfiniteJump()
+    if jumpConnection then
+        jumpConnection:Disconnect()
+    end
+    
+    local character = player.Character
+    if not character then return end
+    
+    local humanoid = character:WaitForChild("Humanoid")
+    
+    jumpConnection = UserInputService.JumpRequest:Connect(function()
+        if infiniteJumpEnabled and humanoid then
+            humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+        end
+    end)
+end
+
+-- Setup inicial
+setupInfiniteJump()
+
+-- Reconecta quando respawnar
+player.CharacterAdded:Connect(function()
+    wait(1)
+    setupInfiniteJump()
+end)
+
+local Toggle = Tab:CreateToggle({
+    Name = "Infinite Jump",
+    CurrentValue = false,
+    Flag = "ToggleInfiniteJump",
+    Callback = function(Value)
+        infiniteJumpEnabled = Value
+    end,
+})
+
+local woodFolder = workspace:FindFirstChild("Madeiras")
+if not woodFolder then
+    woodFolder = Instance.new("Folder")
+    woodFolder.Name = "Madeiras"
+    woodFolder.Parent = workspace
+end
+
+local generating = false
+local generationConnection = nil
+
+local Toggle = Tab:CreateToggle({
+    Name = "Gerar Madeira Infinitamente",
+    CurrentValue = false,
+    Flag = "ToggleMadeiraInfinita",
+    Callback = function(Value)
+        generating = Value
+        
+        if Value then
+            -- Inicia geração infinita
+            generationConnection = game:GetService("RunService").Heartbeat:Connect(function()
+                if generating then
+                    local p = Instance.new("Part")
+                    p.Shape = Enum.PartType.Cylinder
+                    p.Size = Vector3.new(4, 8, 4)
+                    p.Anchored = false
+                    p.Material = Enum.Material.Wood
+                    p.Color = Color3.fromRGB(143, 94, 63)
+                    p.CFrame = CFrame.new(
+                        math.random(-50, 50),
+                        math.random(10, 30),
+                        math.random(-50, 50)
+                    )
+                    p.Parent = woodFolder
+
+                    local textureId = "rbxassetid://6429193"
+
+                    local function applyFace(face, studsU, studsV)
+                        local t = Instance.new("Texture")
+                        t.Texture = textureId
+                        t.Face = face
+                        t.StudsPerTileU = studsU
+                        t.StudsPerTileV = studsV
+                        t.Parent = p
+                    end
+
+                    applyFace(Enum.NormalId.Top, 2, 2)
+                    applyFace(Enum.NormalId.Bottom, 2, 2)
+
+                    local studsSideU = 2
+                    local studsSideV = 2
+                    applyFace(Enum.NormalId.Front, studsSideU, studsSideV)
+                    applyFace(Enum.NormalId.Back, studsSideU, studsSideV)
+                    applyFace(Enum.NormalId.Left, studsSideU, studsSideV)
+                    applyFace(Enum.NormalId.Right, studsSideU, studsSideV)
+                end
+            end)
+        else
+            -- Para a geração
+            if generationConnection then
+                generationConnection:Disconnect()
+                generationConnection = nil
+            end
+        end
+    end,
+})
+
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local flying = false
+local flyConnection = nil
+local bodyVelocity = nil
+local bodyGyro = nil
+
+local function startFlying(character)
+    if not character then return end
+    
+    local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
+    if not humanoidRootPart then return end
+    
+    -- Remove fly antigo se existir
+    if bodyVelocity then bodyVelocity:Destroy() end
+    if bodyGyro then bodyGyro:Destroy() end
+    
+    -- Cria BodyVelocity e BodyAngularVelocity para voar
+    bodyVelocity = Instance.new("BodyVelocity")
+    bodyVelocity.MaxForce = Vector3.new(40000, 40000, 40000)
+    bodyVelocity.Velocity = Vector3.new(0, 0, 0)
+    bodyVelocity.Parent = humanoidRootPart
+    
+    bodyGyro = Instance.new("BodyAngularVelocity")
+    bodyGyro.MaxTorque = Vector3.new(40000, 40000, 40000)
+    bodyGyro.AngularVelocity = Vector3.new(0, 0, 0)
+    bodyGyro.Parent = humanoidRootPart
+    
+    local flySpeed = 50
+    
+    flyConnection = RunService.Heartbeat:Connect(function()
+        if not flying or not humanoidRootPart then
+            if flyConnection then
+                flyConnection:Disconnect()
+            end
+            return
+        end
+        
+        local camera = workspace.CurrentCamera
+        local moveVector = Vector3.new(0, 0, 0)
+        
+        if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+            moveVector = moveVector + camera.CFrame.LookVector
+        end
+        if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+            moveVector = moveVector - camera.CFrame.LookVector
+        end
+        if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+            moveVector = moveVector - camera.CFrame.RightVector
+        end
+        if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+            moveVector = moveVector + camera.CFrame.RightVector
+        end
+        if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+            moveVector = moveVector + Vector3.new(0, 1, 0)
+        end
+        if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+            moveVector = moveVector - Vector3.new(0, 1, 0)
+        end
+        
+        bodyVelocity.Velocity = moveVector * flySpeed
+        bodyGyro.AngularVelocity = Vector3.new(0, 0, 0)
+    end)
+end
+
+local function stopFlying()
+    if bodyVelocity then
+        bodyVelocity:Destroy()
+        bodyVelocity = nil
+    end
+    if bodyGyro then
+        bodyGyro:Destroy()
+        bodyGyro = nil
+    end
+    if flyConnection then
+        flyConnection:Disconnect()
+        flyConnection = nil
+    end
+end
+
+-- Setup inicial
+if player.Character then
+    startFlying(player.Character)
+end
+
+player.CharacterAdded:Connect(function(character)
+    wait(0.5)
+    if flying then
+        startFlying(character)
+    end
+end)
+
+local Toggle = Tab:CreateToggle({
+    Name = "Fly",
+    CurrentValue = false,
+    Flag = "ToggleFly",
+    Callback = function(Value)
+        flying = Value
+        
+        if Value then
+            if player.Character then
+                startFlying(player.Character)
+            end
+        else
+            stopFlying()
+        end
+    end,
+})
